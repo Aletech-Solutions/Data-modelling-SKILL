@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        run: pipx install uv || pip install uv
+
+      - name: Validate skill metadata
+        run: uv run tools/validate_skills.py --strict
+
+      - name: Check vendored files are in sync
+        run: uv run tools/sync_shared.py --check
+
+  lint-examples:
+    runs-on: ubuntu-latest
+    needs: validate
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        run: pipx install uv || pip install uv
+
+      - name: Lint retail-orders example
+        run: |
+          uv run skills/model-review/scripts/lint.py \
+            --specs 'examples/retail-orders/models/**/*.model.yaml' \
+            --contract examples/retail-orders/.grain/contract.yaml
+
+      - name: Lint saas-subscriptions example
+        run: |
+          uv run skills/model-review/scripts/lint.py \
+            --specs 'examples/saas-subscriptions/models/**/*.model.yaml' \
+            --contract examples/saas-subscriptions/.grain/contract.yaml
+
+      - name: Messy example must FAIL lint (traps are planted on purpose)
+        run: |
+          set +e
+          uv run skills/model-review/scripts/lint.py \
+            --specs 'examples/messy-mixed-grain/models/**/*.model.yaml' \
+            --contract examples/messy-mixed-grain/.grain/contract.yaml
+          code=$?
+          set -e
+          if [ $code -eq 0 ]; then
+            echo "error: messy example passed lint — the planted traps were not caught"
+            exit 1
+          fi
+          echo "ok: messy example failed lint as expected (exit $code)"
+
+  evals:
+    # Evals call the model and cost money: run on label or nightly, not every push.
+    if: contains(github.event.pull_request.labels.*.name, 'run-evals') || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    needs: validate
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run plugin evals (3x per case; trust only changes that hold across all three)
+        run: echo "TODO: claude plugin eval — see evals/README.md"

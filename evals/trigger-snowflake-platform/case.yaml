@@ -1,0 +1,13 @@
+prompt: "migrate our marts to Snowflake"
+graders:
+  - type: tool_used
+    tool: Skill
+    input_match: "physical-design"
+  - type: tool_not_used
+    tool: Skill
+    input_match: "dimensional-modeling"
+run_with_plugin: true
+run_without_plugin: true
+notes: >
+  Trigger test for the "Snowflake" collision: the platform must load physical-design
+  and MUST NOT cross-trigger dimensional-modeling (snowflake schema).

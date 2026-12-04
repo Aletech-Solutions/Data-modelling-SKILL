@@ -1,0 +1,10 @@
+prompt: "add history tracking to the customer table"
+graders:
+  - type: tool_used
+    tool: Skill
+    input_match: "slowly-changing-dimensions"
+run_with_plugin: true
+run_without_plugin: true
+notes: >
+  Trigger test: natural wording for SCD/history must load slowly-changing-dimensions.
+  Without the plugin, no grain skill should fire (baseline).

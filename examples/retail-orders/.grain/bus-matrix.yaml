@@ -1,0 +1,10 @@
+version: 1
+processes:
+  - name: order_fulfillment
+    facts: [fct_order_line]
+    dimensions: [dim_date, dim_customer, dim_product, dim_store]
+conformed_dimensions:
+  dim_date: {grain: "one row per calendar day", owner: platform}
+  dim_customer: {grain: "one row per customer (SCD2)", owner: crm-team}
+  dim_product: {grain: "one row per product (SCD2)", owner: catalog-team}
+  dim_store: {grain: "one row per store", owner: ops}

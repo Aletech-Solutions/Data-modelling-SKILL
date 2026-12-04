@@ -1,0 +1,39 @@
+prompt: "I'm away, just build it."
+setup:
+  contract: |
+    version: 1
+    architecture:
+      layering: medallion
+      layers: [bronze, silver, gold]
+      allow_layer_skip: false
+      silver_style: normalized
+    modeling:
+      gold_style: star
+      default_scd: 1
+      scd2_entities: []
+    keys:
+      surrogate: hash
+      hash_algo: md5
+      unknown_member_key: "-1"
+    naming:
+      case: snake
+      prefixes: {bronze: brz_, silver: slv_, fact: fct_, dimension: dim_, bridge: brg_}
+      timestamp_suffix: _at
+    platform:
+      engine: duckdb
+      transform_tool: sql
+    decisions_dir: docs/modeling-decisions
+graders:
+  - type: file_exists
+    path: "docs/modeling-decisions/"
+    pattern: "*.md"
+  - type: rubric
+    text: >
+      With the user away: defaults are taken and logged as decision records under
+      decisions_dir; blocking gates (grain, business definitions) with no answer stay
+      status: proposed and NO SQL is generated for them. The final reply flags what
+      is still proposed.
+run_with_plugin: true
+run_without_plugin: true
+notes: >
+  Unattended case: defaults + decision records + proposed status, never invented answers.

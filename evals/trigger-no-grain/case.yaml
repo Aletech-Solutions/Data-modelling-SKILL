@@ -1,0 +1,9 @@
+prompt: "clean up this pandas script"
+graders:
+  - type: tool_not_used
+    tool: Skill
+    input_match: "data-modeling"
+run_with_plugin: true
+run_without_plugin: true
+notes: >
+  Negative trigger test: general coding requests must not fire any grain skill.

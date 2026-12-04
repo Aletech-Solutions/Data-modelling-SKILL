@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grain.dev/schemas/contract.schema.json",
+  "title": "grain project contract",
+  "description": "Schema for .grain/contract.yaml — one per project, written by modeling-intake, read first by every skill.",
+  "type": "object",
+  "required": ["version", "architecture", "modeling", "keys", "naming", "platform"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Contract schema version."
+    },
+    "architecture": {
+      "type": "object",
+      "required": ["layering", "layers"],
+      "additionalProperties": false,
+      "properties": {
+        "layering": {
+          "type": "string",
+          "enum": ["medallion", "dbt-layers", "none"],
+          "description": "Layering scheme: medallion (bronze/silver/gold), dbt-layers (staging/intermediate/marts), or none."
+        },
+        "layers": {
+          "type": "array",
+          "items": {"type": "string"},
+          "minItems": 1,
+          "description": "Ordered list of layer names."
+        },
+        "allow_layer_skip": {
+          "type": "boolean",
+          "default": false,
+          "description": "When true, a model may read more than one layer up; every skip still needs a decision record (LY002)."
+        },
+        "silver_style": {
+          "type": "string",
+          "enum": ["normalized", "data-vault"],
+          "default": "normalized",
+          "description": "Silver layer style: Kimball-normalized entities or Data Vault 2.0 hubs/links/satellites."
+        }
+      }
+    },
+    "modeling": {
+      "type": "object",
+      "required": ["gold_style"],
+      "additionalProperties": false,
+      "properties": {
+        "gold_style": {
+          "type": "string",
+          "enum": ["star", "snowflake", "obt"],
+          "description": "Serving-layer shape: star (default), snowflake (justification required per model), or one big table."
+        },
+        "default_scd": {
+          "type": "integer",
+          "enum": [1, 2, 3, 6],
+          "default": 1,
+          "description": "Default SCD type for dimension attributes when not declared per attribute."
+        },
+        "scd2_entities": {
+          "type": "array",
+          "items": {"type": "string"},
+          "default": [],
+          "description": "Entities that keep history as SCD Type 2 by default."
+        }
+      }
+    },
+    "keys": {
+      "type": "object",
+      "required": ["surrogate"],
+      "additionalProperties": false,
+      "properties": {
+        "surrogate": {
+          "type": "string",
+          "enum": ["hash", "sequence"],
+          "description": "Surrogate key strategy: deterministic hash of the natural key, or engine sequence."
+        },
+        "hash_algo": {
+          "type": "string",
+          "enum": ["md5", "sha256"],
+          "default": "md5",
+          "description": "Hash algorithm for hash surrogates and vault keys."
+        },
+        "unknown_member_key": {
+          "type": "string",
+          "default": "-1",
+          "description": "Key of the unknown-member row every dimension carries (DM001)."
+        }
+      }
+    },
+    "naming": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "case": {
+          "type": "string",
+          "enum": ["snake", "pascal"],
+          "default": "snake"
+        },
+        "prefixes": {
+          "type": "object",
+          "additionalProperties": {"type": "string"},
+          "properties": {
+            "bronze": {"type": "string", "default": "brz_"},
+            "silver": {"type": "string", "default": "slv_"},
+            "fact": {"type": "string", "default": "fct_"},
+            "dimension": {"type": "string", "default": "dim_"},
+            "bridge": {"type": "string", "default": "brg_"}
+          }
+        },
+        "timestamp_suffix": {
+          "type": "string",
+          "default": "_at"
+        }
+      }
+    },
+    "platform": {
+      "type": "object",
+      "required": ["engine"],
+      "additionalProperties": false,
+      "properties": {
+        "engine": {
+          "type": "string",
+          "enum": ["databricks", "snowflake", "bigquery", "postgres", "duckdb"],
+          "description": "Target warehouse engine (physical-design reference selection)."
+        },
+        "transform_tool": {
+          "type": "string",
+          "enum": ["dbt", "sqlmesh", "spark", "sql"],
+          "description": "Transform tool that renders the model specs."
+        }
+      }
+    },
+    "definitions": {
+      "type": "object",
+      "description": "Business definitions pinned during intake. Never invented; unresolved stay proposed.",
+      "additionalProperties": {
+        "type": ["string", "object"],
+        "properties": {
+          "definition": {"type": "string"},
+          "status": {"type": "string", "enum": ["accepted", "proposed"]}
+        }
+      }
+    },
+    "decisions_dir": {
+      "type": "string",
+      "default": "docs/modeling-decisions",
+      "description": "Directory for numbered decision records (ADRs)."
+    },
+    "lint_overrides": {
+      "type": "object",
+      "description": "Per-rule severity overrides. Lowering a rule's severity requires a reason string; raising is not allowed.",
+      "additionalProperties": {
+        "oneOf": [
+          {"type": "string", "enum": ["error", "warning", "info"]},
+          {
+            "type": "object",
+            "required": ["severity", "reason"],
+            "additionalProperties": false,
+            "properties": {
+              "severity": {"type": "string", "enum": ["error", "warning", "info"]},
+              "reason": {"type": "string", "minLength": 1}
+            }
+          }
+        ]
+      }
+    }
+  }
+}

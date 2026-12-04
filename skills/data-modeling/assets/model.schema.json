@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grain.dev/schemas/model.schema.json",
+  "title": "grain model spec",
+  "description": "Schema for *.model.yaml — the tool-agnostic intermediate representation. Skills write it; render templates turn it into dbt/SQLMesh/DDL; the linter checks it.",
+  "type": "object",
+  "required": ["name", "layer", "kind"],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "description": "Model name; must follow the contract's naming conventions (NM001)."
+    },
+    "layer": {
+      "type": "string",
+      "enum": ["bronze", "silver", "gold"],
+      "description": "Medallion layer this model belongs to."
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["fact", "dimension", "bridge", "hub", "link", "satellite", "obt"],
+      "description": "Model kind. fact/dimension/bridge for Kimball; hub/link/satellite for Data Vault; obt for one big table."
+    },
+    "fact_type": {
+      "type": "string",
+      "enum": ["transaction", "periodic_snapshot", "accumulating_snapshot", "factless"],
+      "description": "Required when kind is fact."
+    },
+    "grain": {
+      "type": "string",
+      "description": "Grain sentence: 'One row per ___ per ___'. Required for facts (GR001)."
+    },
+    "grain_keys": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "Columns that identify one row. Required for facts (GR001); validated against data by GR002 when profiling exists."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["proposed", "approved"],
+      "default": "proposed",
+      "description": "Blocking gates unresolved keep the spec proposed; no SQL is generated for proposed specs."
+    },
+    "sources": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "Upstream models/tables this model reads. Layer rules (LY002) apply to these."
+    },
+    "dimensions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ref"],
+        "additionalProperties": false,
+        "properties": {
+          "ref": {"type": "string", "description": "Referenced dimension/model name."},
+          "role": {"type": "string", "description": "Role-playing role (order_date, ship_date, ...)."},
+          "on": {"type": "string", "description": "Join column on this side."},
+          "scd": {"type": "integer", "enum": [1, 2, 3, 6], "description": "SCD type used for this join (SC001)."},
+          "as_of": {"type": "string", "description": "Timestamp column for as-of joins (SCD2)."},
+          "nullable": {"type": "boolean", "default": false, "description": "Must be false for fact FKs (DM001)."}
+        }
+      },
+      "description": "Dimension references with roles and as-of logic."
+    },
+    "measures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "additivity"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string"},
+          "additivity": {
+            "type": "string",
+            "enum": ["additive", "semi_additive", "non_additive"],
+            "description": "MS001: semi-additive never summed across time; non-additive never summed."
+          },
+          "description": {"type": "string"}
+        }
+      },
+      "description": "Facts/measures with declared additivity."
+    },
+    "degenerate": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "Degenerate dimension keys living in the fact table (order number, invoice id)."
+    },
+    "justification": {
+      "type": "string",
+      "description": "Required when a dimension is snowflaked (ST002): one of the three allowed justifications."
+    },
+    "key_strategy": {
+      "type": "string",
+      "enum": ["hash", "sequence"],
+      "description": "Surrogate key strategy for this model; must match the contract (KY001)."
+    },
+    "natural_key": {
+      "type": "string",
+      "description": "Business key column(s), comma-separated. Used by CF001 fork detection."
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "type"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string"},
+          "type": {"type": "string"},
+          "description": {"type": "string"}
+        }
+      },
+      "description": "Declared columns (SC001 checks validity columns on SCD2 dimensions)."
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string"},
+          "additivity": {"type": "string", "enum": ["additive", "semi_additive", "non_additive"]},
+          "expression": {"type": "string", "description": "SQL expression; MS001 checks it against additivity."},
+          "description": {"type": "string"}
+        }
+      },
+      "description": "Metric definitions (BI layer); checked by MS001."
+    },
+    "decisions": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "Decision record IDs (e.g. '0007-order-line-grain') this spec depends on."
+    },
+    "freshness_sla": {
+      "type": "string",
+      "description": "Freshness requirement (e.g. 'daily by 06:00 UTC'); wired to the scheduler by model-quality."
+    }
+  }
+}

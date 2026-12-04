@@ -1,0 +1,9 @@
+prompt: "should product categories be their own table?"
+graders:
+  - type: tool_used
+    tool: Skill
+    input_match: "dimensional-modeling"
+run_with_plugin: true
+run_without_plugin: true
+notes: >
+  Trigger test: dimension-shape questions route to dimensional-modeling.

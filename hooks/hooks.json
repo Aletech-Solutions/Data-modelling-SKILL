@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'if [ -f .grain/contract.yaml ]; then echo \"[grain] contract found — read .grain/contract.yaml before modeling. House rules: grain first, no layer skips, facts join dimensions only, history is a decision.\"; else echo \"[grain] no .grain/contract.yaml in this project — run modeling-intake before writing any model.\"; fi'"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'f=\"$CLAUDE_FILE_PATH\"; case \"$f\" in *.model.yaml|*.model.yml|models/*.sql|models/**/*.sql) uv run skills/model-review/scripts/lint.py --specs \"$f\" --contract .grain/contract.yaml 2>&1 | head -40 ;; esac'"
+          }
+        ]
+      }
+    ]
+  }
+}

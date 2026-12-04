@@ -1,0 +1,13 @@
+{
+  "name": "grain",
+  "owner": {
+    "name": "Alexandre Vieira"
+  },
+  "plugins": [
+    {
+      "name": "grain",
+      "source": "./",
+      "description": "Data modeling skills: grain-first design, medallion/star/snowflake/vault decisions, and a decision contract that persists across sessions."
+    }
+  ]
+}

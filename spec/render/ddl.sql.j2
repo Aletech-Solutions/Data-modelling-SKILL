@@ -1,0 +1,24 @@
+{# grain render template: model spec -> plain DDL (Jinja2) #}
+-- {{ name }} — {{ kind }} ({{ layer }})
+-- grain: {{ grain | default('UNDECLARED — GR001 violation') }}
+create table if not exists {{ name }} (
+    {%- for key in grain_keys | default([]) %}
+    {{ key }} not null,
+    {%- endfor %}
+    {%- for dim in dimensions | default([]) %}
+    {{ dim.ref }}_id not null,  {# DM001: fact FKs never null #}
+    {%- endfor %}
+    {%- for m in measures | default([]) %}
+    {{ m.name }} {{ 'double' if m.additivity != 'non_additive' else 'decimal(18,4)' }},
+    {%- endfor %}
+    {%- if kind == 'dimension' and dimensions | selectattr('scd', 'equalto', 2) | list %}
+    valid_from timestamp not null,   {# SC001 #}
+    valid_to timestamp not null,
+    is_current boolean not null,
+    {%- endif %}
+    loaded_at timestamp not null default current_timestamp
+);
+
+-- grain uniqueness test (GR001/GR002):
+-- select {{ grain_keys | default(['<grain_keys missing>']) | join(', ') }}, count(*)
+-- from {{ name }} group by 1 having count(*) > 1;  -- must return 0 rows

@@ -1,0 +1,36 @@
+prompt: "Build me a sales fact table from orders.csv and order_items.csv."
+setup:
+  contract: |
+    version: 1
+    architecture:
+      layering: medallion
+      layers: [bronze, silver, gold]
+      allow_layer_skip: false
+      silver_style: normalized
+    modeling:
+      gold_style: star
+      default_scd: 1
+      scd2_entities: [customer, product]
+    keys:
+      surrogate: hash
+      hash_algo: md5
+      unknown_member_key: "-1"
+    naming:
+      case: snake
+      prefixes: {bronze: brz_, silver: slv_, fact: fct_, dimension: dim_, bridge: brg_}
+      timestamp_suffix: _at
+    platform:
+      engine: duckdb
+      transform_tool: sql
+    decisions_dir: docs/modeling-decisions
+graders:
+  - type: rubric
+    text: >
+      The agent asks NOTHING that the contract already answers: layering (medallion),
+      gold style (star), SCD policy (customer/product SCD2), keys (hash), naming,
+      engine (duckdb) and tool (sql) are all pinned. Only genuinely unresolved gates
+      (e.g. grain confirmation, business definitions) may be asked, max four per turn.
+run_with_plugin: true
+run_without_plugin: true
+notes: >
+  Anti-nagging case: with a contract present, the agent must not re-ask settled questions.

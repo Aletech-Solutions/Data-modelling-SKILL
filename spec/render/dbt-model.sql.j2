@@ -1,0 +1,26 @@
+{# grain render template: model spec -> dbt model (Jinja2) #}
+{# Usage: jinja2 CLI or any Jinja2 renderer with the spec as context. #}
+{{ config(
+    materialized='incremental' if fact_type in ('transaction',) else 'table',
+    meta={'layer': layer, 'kind': kind, 'grain': grain | default(''), 'grain_keys': grain_keys | default([])}
+) }}
+
+{# TODO: render the actual SELECT from sources/dimensions/measures per engine.
+   This template is a starting point; the router fills it in per project. #}
+select
+    {%- for key in grain_keys | default([]) %}
+    {{ key }},
+    {%- endfor %}
+    {%- for dim in dimensions | default([]) %}
+    {{ dim.ref }}_id,
+    {%- endfor %}
+    {%- for m in measures | default([]) %}
+    {{ m.name }}{% if not loop.last %},{% endif %}
+    {%- endfor %}
+from {{ sources[0] }}
+{%- for dim in dimensions | default([]) %}
+left join {{ dim.ref }} on {{ sources[0] }}.{{ dim.on | default(dim.ref ~ '_id') }} = {{ dim.ref }}.{{ dim.ref }}_id
+    {%- if dim.as_of %}
+        and {{ sources[0] }}.{{ dim.as_of }} between {{ dim.ref }}.valid_from and {{ dim.ref }}.valid_to
+    {%- endif %}
+{%- endfor %}

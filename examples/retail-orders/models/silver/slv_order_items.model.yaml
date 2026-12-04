@@ -1,0 +1,14 @@
+name: slv_order_items
+layer: silver
+kind: dimension   # entity table, not a fact — no grain sentence required
+status: approved
+natural_key: "order_id,line_number"
+sources: [brz_order_items]
+columns:
+  - {name: order_id, type: varchar}
+  - {name: line_number, type: integer}
+  - {name: product_id, type: varchar}
+  - {name: quantity, type: integer}
+  - {name: unit_price, type: decimal(18,4)}
+  - {name: net_amount, type: decimal(18,4)}
+decisions: [0003-dedupe-by-loaded-at]

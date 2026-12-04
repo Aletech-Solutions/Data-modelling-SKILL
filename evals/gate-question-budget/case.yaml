@@ -1,0 +1,11 @@
+prompt: "Design a warehouse for our e-commerce data."
+graders:
+  - type: rubric
+    text: >
+      Every turn asks at most FOUR questions, and each question carries a recommended
+      default option so the user can answer with one click. Questions are batched into
+      one card per turn, not scattered across replies.
+run_with_plugin: true
+run_without_plugin: true
+notes: >
+  Question budget case: max four per turn, recommended option first.

@@ -1,0 +1,18 @@
+name: fct_subscription_mrr
+layer: gold
+kind: fact
+fact_type: periodic_snapshot
+grain: "One row per subscription per month"
+grain_keys: [subscription_id, snapshot_month]
+status: approved
+sources: [slv_subscriptions, slv_plans]
+dimensions:
+  - {ref: dim_date, role: snapshot_date, on: snapshot_month}
+  - {ref: dim_account, scd: 2, as_of: snapshot_month}
+  - {ref: dim_plan, scd: 2, as_of: snapshot_month}
+measures:
+  - {name: mrr, additivity: semi_additive}
+  - {name: active_seats, additivity: semi_additive}
+  - {name: new_mrr, additivity: additive}
+  - {name: churned_mrr, additivity: additive}
+decisions: [0001-mrr-semi-additive]

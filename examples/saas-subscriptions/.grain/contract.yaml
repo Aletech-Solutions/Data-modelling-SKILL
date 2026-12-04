@@ -1,0 +1,25 @@
+version: 1
+architecture:
+  layering: medallion
+  layers: [bronze, silver, gold]
+  allow_layer_skip: false
+  silver_style: normalized
+modeling:
+  gold_style: star
+  default_scd: 2
+  scd2_entities: [account, plan]
+keys:
+  surrogate: hash
+  hash_algo: md5
+  unknown_member_key: "-1"
+naming:
+  case: snake
+  prefixes: {bronze: brz_, silver: slv_, fact: fct_, dimension: dim_, bridge: brg_}
+  timestamp_suffix: _at
+platform:
+  engine: duckdb
+  transform_tool: sql
+definitions:
+  mrr: "Monthly recurring revenue recognized at subscription start, net of discounts"   # status: accepted
+  churned: "Subscription ended or not renewed at period end"   # status: accepted
+decisions_dir: docs/modeling-decisions

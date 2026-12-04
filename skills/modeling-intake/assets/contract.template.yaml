@@ -1,0 +1,39 @@
+# .grain/contract.yaml — one per project, written by modeling-intake.
+# Every skill reads this first; it is what stops the agent asking twice.
+version: 1
+
+architecture:
+  layering: medallion            # medallion | dbt-layers | none
+  layers: [bronze, silver, gold]
+  allow_layer_skip: false
+  silver_style: normalized       # normalized | data-vault
+
+modeling:
+  gold_style: star               # star | snowflake | obt
+  default_scd: 1                 # 1 | 2 | 3 | 6
+  scd2_entities: []              # e.g. [customer, product]
+
+keys:
+  surrogate: hash                # hash | sequence
+  hash_algo: md5                 # md5 | sha256
+  unknown_member_key: "-1"
+
+naming:
+  case: snake                    # snake | pascal
+  prefixes:
+    bronze: brz_
+    silver: slv_
+    fact: fct_
+    dimension: dim_
+    bridge: brg_
+  timestamp_suffix: _at
+
+platform:
+  engine: duckdb                 # databricks | snowflake | bigquery | postgres | duckdb
+  transform_tool: sql            # dbt | sqlmesh | spark | sql
+
+# Business definitions pinned during intake. Never invent one; unresolved stay proposed.
+definitions: {}
+#   active_customer: "Ordered in the last 90 days"   # status: accepted | proposed
+
+decisions_dir: docs/modeling-decisions

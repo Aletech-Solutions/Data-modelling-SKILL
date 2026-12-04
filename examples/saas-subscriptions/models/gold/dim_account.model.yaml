@@ -1,0 +1,16 @@
+name: dim_account
+layer: gold
+kind: dimension
+grain: "One row per account version (SCD2)"
+status: approved
+natural_key: account_id
+key_strategy: hash
+columns:
+  - {name: account_hk, type: varchar}
+  - {name: account_id, type: varchar}
+  - {name: name, type: varchar}
+  - {name: industry, type: varchar}
+  - {name: valid_from, type: timestamp}
+  - {name: valid_to, type: timestamp}
+  - {name: is_current, type: boolean}
+decisions: [0002-account-scd2]

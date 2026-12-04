@@ -1,0 +1,15 @@
+name: fct_order_line
+layer: gold
+kind: fact
+fact_type: transaction
+grain: "One row per order"          # TRAP: says order, but grain_keys are line-level
+grain_keys: [order_id, line_number]  # TRAP: mixed grain — header rows share these keys
+status: proposed                     # blocking gate unresolved: grain not confirmed
+sources: [brz_order_items]
+dimensions:
+  - {ref: dim_date, role: order_date, on: order_placed_at}
+  - {ref: dim_customer, nullable: true}   # TRAP: DM001 — nullable fact FK
+measures:
+  - {name: quantity, additivity: additive}
+  - {name: net_amount, additivity: additive}
+decisions: []

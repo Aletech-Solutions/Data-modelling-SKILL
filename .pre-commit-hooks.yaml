@@ -1,0 +1,24 @@
+- id: grain-lint
+  name: grain model linter
+  description: Lint grain model specs (*.model.yaml) and dbt manifests against the golden rules.
+  entry: uv run skills/model-review/scripts/lint.py --auto
+  language: system
+  files: \.(model\.yaml|model\.yml)$|target/manifest\.json$
+  pass_filenames: false
+  always_run: false
+
+- id: grain-validate-skills
+  name: grain skill metadata validation
+  description: Validate SKILL.md frontmatter, folder names and description lengths.
+  entry: uv run tools/validate_skills.py
+  language: system
+  files: ^skills/.*\.md$
+  pass_filenames: false
+
+- id: grain-sync-check
+  name: grain vendored-file drift check
+  description: Fail when spec/ copies inside skills have drifted from the source.
+  entry: uv run tools/sync_shared.py --check
+  language: system
+  files: ^spec/
+  pass_filenames: false

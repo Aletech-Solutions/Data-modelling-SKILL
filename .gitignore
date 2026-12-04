@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+uv.lock
+
+# dist / packaging
+dist/
+*.zip
+
+# editor / OS
+.DS_Store
+.idea/
+.vscode/
+
+# project-local grain artifacts (examples keep their own)
+.grain/profile/
+target/

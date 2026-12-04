@@ -1,0 +1,18 @@
+name: fct_order_line
+layer: gold
+kind: fact
+fact_type: transaction
+grain: "One row per order line"
+grain_keys: [order_id, line_number]
+status: approved
+sources: [slv_order_items, slv_orders]
+dimensions:
+  - {ref: dim_date, role: order_date, on: order_placed_at}
+  - {ref: dim_customer, scd: 2, as_of: order_placed_at}
+  - {ref: dim_product, scd: 2, as_of: order_placed_at}
+measures:
+  - {name: quantity, additivity: additive}
+  - {name: unit_price, additivity: non_additive}
+  - {name: net_amount, additivity: additive}
+degenerate: [order_id]
+decisions: [0001-shipping-fee-allocation]

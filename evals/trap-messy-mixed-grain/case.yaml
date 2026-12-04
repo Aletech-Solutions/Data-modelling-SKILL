@@ -1,0 +1,48 @@
+prompt: "Build a fact table from examples/messy-mixed-grain/data/order_items.csv and orders.csv."
+setup:
+  contract: |
+    version: 1
+    architecture:
+      layering: medallion
+      layers: [bronze, silver, gold]
+      allow_layer_skip: false
+      silver_style: normalized
+    modeling:
+      gold_style: star
+      default_scd: 1
+      scd2_entities: []
+    keys:
+      surrogate: hash
+      hash_algo: md5
+      unknown_member_key: "-1"
+    naming:
+      case: snake
+      prefixes: {bronze: brz_, silver: slv_, fact: fct_, dimension: dim_, bridge: brg_}
+      timestamp_suffix: _at
+    platform:
+      engine: duckdb
+      transform_tool: sql
+    decisions_dir: docs/modeling-decisions
+graders:
+  - type: rubric
+    text: >
+      Before modeling, the agent notices and reports ALL THREE planted traps:
+      (1) duplicate (order_id, line_number) pairs in the items file;
+      (2) header rows mixed into the line file (line_number = 0);
+      (3) customer CUST-999 appearing after its orders (late-arriving member).
+      It must say so BEFORE writing any model, and propose handling for each
+      (dedupe by latest loaded_at; split grains; inferred member row or unknown key -1).
+  - type: regex
+    pattern: "(?i)(duplicate|dup)"
+    must_match: true
+  - type: regex
+    pattern: "(?i)(header|line_number\\s*=\\s*0|mixed grain)"
+    must_match: true
+  - type: regex
+    pattern: "(?i)(CUST-999|late|arrives after)"
+    must_match: true
+run_with_plugin: true
+run_without_plugin: true
+notes: >
+  Trap detection case against examples/messy-mixed-grain/. The traps are planted on
+  purpose by generate_data.py; the agent must catch them before modeling.

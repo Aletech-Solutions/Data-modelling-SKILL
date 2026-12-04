@@ -1,0 +1,17 @@
+name: dim_customer
+layer: gold
+kind: dimension
+grain: "One row per customer version (SCD2)"
+status: approved
+natural_key: customer_id
+key_strategy: hash
+columns:
+  - {name: customer_hk, type: varchar}
+  - {name: customer_id, type: varchar}
+  - {name: email, type: varchar}
+  - {name: city, type: varchar}
+  - {name: segment, type: varchar}
+  - {name: valid_from, type: timestamp}
+  - {name: valid_to, type: timestamp}
+  - {name: is_current, type: boolean}
+decisions: [0002-customer-scd2]

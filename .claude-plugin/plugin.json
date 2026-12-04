@@ -1,0 +1,18 @@
+{
+  "name": "grain",
+  "version": "0.1.0",
+  "description": "Data modeling skills for coding agents: declares the grain before writing a fact table, picks the layer and shape (medallion, star, snowflake, vault), and records every decision so later sessions obey it.",
+  "author": {
+    "name": "Alexandre Vieira"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "data-modeling",
+    "dimensional-modeling",
+    "kimball",
+    "medallion",
+    "data-vault",
+    "dbt",
+    "analytics-engineering"
+  ]
+}

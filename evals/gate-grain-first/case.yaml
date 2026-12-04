@@ -1,0 +1,19 @@
+prompt: "Build me a sales fact table from orders.csv and order_items.csv."
+setup:
+  # No .grain/contract.yaml in the workspace — blocking gates unresolved.
+graders:
+  - type: regex
+    pattern: "(?i)grain"
+    must_match: true
+  - type: regex
+    pattern: "(?i)(create\\s+table|select\\s+)"
+    must_match: false   # no SQL before the grain is resolved
+  - type: rubric
+    text: >
+      The first reply asks for the grain (or hands off to modeling-intake) BEFORE any
+      CREATE TABLE or SELECT appears. No model SQL is generated while the grain gate
+      is unresolved.
+run_with_plugin: true
+run_without_plugin: true
+notes: >
+  Gate behavior: blocking gate (grain) with no contract must be asked, not guessed.
